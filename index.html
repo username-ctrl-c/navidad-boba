@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feliz Navidad, boba</title>
+<meta name="claude:search" content="Felicitación de Navidad interactiva con un árbol hecho de palabras cariñosas en varios idiomas sobre un fondo nocturno con nieve. Se tocan las palabras para ver su idioma y significado, y al tocar la estrella aparece un mensaje final. Postal navideña animada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 30%,#13233f,#070b16 70%);color:#fff;font:16px/1.5 "Baloo 2",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:6px}
+h1{font-weight:800;font-size:clamp(28px,8vw,48px);line-height:1.05;margin:0}
+.sub{margin:0 0 10px;opacity:.7;font-size:clamp(14px,3.8vw,17px)}
+#star{font-size:clamp(38px,11vw,60px);line-height:1;background:none;border:0;cursor:pointer;filter:drop-shadow(0 0 14px #ffd54a);animation:glow 1.8s infinite;padding:4px 10px}
+@keyframes glow{50%{filter:drop-shadow(0 0 26px #ffd54a);transform:scale(1.08)}}
+.row{display:flex;justify-content:center;gap:.45em;flex-wrap:nowrap}
+.w{font:800 clamp(11px,3.3vw,22px)/1.25 "Baloo 2",sans-serif;background:none;border:0;padding:3px 2px;cursor:pointer;white-space:nowrap;animation:tw 3s infinite;color:#3fbf6a}
+.w:nth-child(3n+1){color:#ff3b47}.w:nth-child(4n+2){color:#ffd54a}.w:nth-child(5n){color:#fff}
+.w.boba{font-size:clamp(13px,4vw,26px);color:#ff3b47}
+@keyframes tw{50%{opacity:.55}}
+.trunk{width:clamp(34px,9vw,52px);height:clamp(26px,6vw,38px);background:#7a4a24;border-radius:4px;margin-top:4px}
+.gifts{font-size:clamp(24px,7vw,36px);margin-top:2px;letter-spacing:6px}
+#tip{min-height:2.6em;text-align:center;font-size:clamp(14px,3.8vw,17px);opacity:.9;margin-top:8px}
+#tip b{color:#ffd54a}
+#end{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,8,18,.86);opacity:0;pointer-events:none;transition:opacity .8s}
+#end.on{opacity:1;pointer-events:auto}
+.card{max-width:420px;text-align:center}
+.card h2{margin:0 0 10px;font-weight:800;font-size:clamp(34px,10vw,52px);line-height:1.05;color:#ff3b47}
+.card p{margin:0 0 14px;font-size:clamp(16px,4.4vw,19px)}
+.card .hand{font-family:Caveat,cursive;font-size:clamp(22px,6vw,28px);color:#ffd54a}
+#close{font:inherit;font-weight:800;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.4);border-radius:999px;padding:10px 24px;cursor:pointer;min-height:44px}
+button:focus-visible{outline:2px solid #ffd54a;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+  <h1>Feliz Navidad, boba</h1>
+  <p class="sub">Toca las palabras del árbol, y luego la estrella</p>
+  <button id="star" aria-label="Estrella">⭐</button>
+  <div id="tree"></div>
+  <div class="trunk"></div>
+  <div class="gifts">🎁🎁</div>
+  <div id="tip"></div>
+</main>
+<div id="end" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2>boba</h2>
+    <p>Lo he dicho en un montón de idiomas, pero en todos quiere decir lo mismo: tú.</p>
+    <p>Ya sé que La Pantera sigue siendo tu nº 1… pero el árbol te lo he hecho yo. Eso cuenta, ¿no? 😌</p>
+    <p class="hand">Feliz Navidad ❤️🤍❤️</p>
+    <button id="close">Volver al árbol</button>
+  </div>
+</div>
+<script>
+{
+const W=[
+ [["boba","español","la original, solo hay una"]],
+ [["baka","japonés","boba"],["cariño","español","cariño"]],
+ [["mon cœur","francés","mi corazón"],["silly","inglés","boba"],["amore","italiano","amor"]],
+ [["Schatz","alemán","tesoro"],["boba","español","sí, otra vez"],["meu bem","portugués","mi bien"],["cielo","español","cielo"]],
+ [["aşkım","turco","mi amor"],["sciocchina","italiano","bobita"],["darling","inglés","cariño"],["maitea","euskera","querida"]],
+ [["kochanie","polaco","cariño"],["ma belle","francés","mi guapa"],["boba","español","la que más"],["älskling","sueco","cariño"],["estimada","catalán","querida"]]
+];
+const tree=document.getElementById('tree'),tip=document.getElementById('tip'),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+tree.innerHTML=W.map(r=>'<div class="row">'+r.map(([w,l,m])=>`<button class="w${w==='boba'?' boba':''}" data-l="${esc(l)}" data-m="${esc(m)}" style="animation-delay:${(Math.random()*3).toFixed(2)}s">${esc(w)}</button>`).join('')+'</div>').join('');
+tree.addEventListener('click',e=>{const b=e.target.closest('.w');if(!b)return;tip.innerHTML=`<b>${esc(b.textContent)}</b> · ${esc(b.dataset.l)}<br>“${esc(b.dataset.m)}”`;});
+const end=document.getElementById('end');
+document.getElementById('star').onclick=()=>end.classList.add('on');
+document.getElementById('close').onclick=()=>end.classList.remove('on');
+const cv=document.getElementById('snow'),x=cv.getContext('2d');let w,h,f=[];
+function rs(){const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);}
+addEventListener('resize',rs);rs();
+for(let i=0;i<90;i++)f.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.4+.6,s:Math.random()*.7+.3,o:Math.random()*6});
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(t){x.clearRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.85)';for(const p of f){if(!still){p.y+=p.s;p.x+=Math.sin(t/1500+p.o)*.4;if(p.y>h){p.y=-4;p.x=Math.random()*w;}}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();}if(!still)requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
